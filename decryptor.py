@@ -1,53 +1,56 @@
 #!/usr/bin/env python3
 """
 Author: Moussa Diallo
-Version: 1.0.0
+Version: 2.0.0
 License: MIT
-Description: Decrypts AES-encrypted values from .env_encrypted and writes to .env_decrypted
-
+Description: Decrypts AES-256-GCM values from .env_encrypted and writes them to .env_decrypted.
+             Fails loudly if any value was tampered with or the wrong key is used.
 """
 
-import os
-from cryptography.hazmat.primitives import padding
-from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
-from cryptography.hazmat.backends import default_backend
-from key_manager import load_key_iv
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from key_manager import load_key
 
-def decrypt_file(input_file, output_file, key, iv):
+NONCE_SIZE = 12
+
+
+def decrypt_file(input_file, output_file, key):
     """
-    Decrypts the contents of an encrypted file and writes the decrypted data to an output file.
-    :param input_file: The file containing encrypted data.
-    :param output_file: The file where decrypted data will be saved.
-    :param key: The AES key used for decryption.
-    :param iv: The initialization vector used for decryption.
+    Decrypts an encrypted file and writes the plaintext values to output_file.
+    :param input_file: File containing lines of NAME = hex(nonce || ciphertext || tag).
+    :param output_file: File where decrypted data will be saved.
+    :param key: The AES-256 key.
     """
-    with open(input_file, 'r') as f_in, open(output_file, 'w') as f_out:
+    aesgcm = AESGCM(key)
+    lines_out = []
+
+    with open(input_file, 'r') as f_in:
         for line in f_in:
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
 
-            title, hex_cipher = line.split("=", 1)
-            ciphertext = bytes.fromhex(hex_cipher.strip())
+            title, hex_blob = line.split("=", 1)
+            title = title.strip()
+            blob = bytes.fromhex(hex_blob.strip())
+            nonce, ciphertext = blob[:NONCE_SIZE], blob[NONCE_SIZE:]
 
-            # Decrypt
-            cipher = Cipher(algorithms.AES(key), modes.CBC(iv), backend=default_backend())
-            decryptor = cipher.decryptor()
-            padded = decryptor.update(ciphertext) + decryptor.finalize()
+            try:
+                data = aesgcm.decrypt(nonce, ciphertext, title.encode())
+            except InvalidTag:
+                raise ValueError(
+                    f"Cannot decrypt '{title}': wrong key or the data was tampered with"
+                ) from None
 
-            # Unpad
-            unpadder = padding.PKCS7(128).unpadder()
-            data = unpadder.update(padded) + unpadder.finalize()
+            lines_out.append(f"{title} = {data.decode()}\n")
 
-            f_out.write(f"{title.strip()} = {data.decode()}\n")
+    # Only write output once everything decrypted successfully
+    with open(output_file, 'w') as f_out:
+        f_out.writelines(lines_out)
 
     print(f"✅ Decrypted values written to {output_file}")
 
+
 if __name__ == "__main__":
-    os.makedirs("data", exist_ok=True)
-
-    # Load the key and IV from the key manager
-    key, iv = load_key_iv("data/aes.key")
-
-    # Decrypt the encrypted file into the output file
-    decrypt_file("data/.env_encrypted", "data/.env_decrypted", key, iv)
+    key = load_key("data/aes.key")
+    decrypt_file("data/.env_encrypted", "data/.env_decrypted", key)

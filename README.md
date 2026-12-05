@@ -6,8 +6,10 @@
 
 - Extracts `SECRET_KEY` and `DATABASES` config from Django settings
 - Outputs to `.env` format
-- Encrypts only the values using AES-256 (CBC mode + PKCS7)
-- Generates secure key and IV and saves them to a file
+- Encrypts only the values using AES-256-GCM (authenticated: tampering is detected)
+- Uses a fresh random nonce for every value
+- Generates a secure key and saves it to a file readable only by you
+- Shares the key with teammates using RSA (no secret ever sent in plain text)
 - CLI-ready: coming soon with `argparse`
 - MIT licensed and open for contributions
 
@@ -62,7 +64,7 @@ pip install -r requirements.txt
 python extractor.py settings.py
 ```
 
-2. Generate key and IV:
+2. Generate the key:
 ```bash
 python key_manager.py
 ```
@@ -77,10 +79,37 @@ python encryptor.py
 python decryptor.py
 ```
 
+##  Sharing the key with your team (RSA)
+
+The AES key is encrypted with each teammate's **public** RSA key (RSA-OAEP, 3072-bit).
+Only their **private** key can unlock it, so no secret is ever sent in plain text.
+
+1. Each teammate creates a key pair once, then commits `recipients/NAME.pem`:
+```bash
+python key_sharing.py keygen moussa
+```
+
+2. The key owner encrypts the AES key for everyone in `recipients/`:
+```bash
+python key_sharing.py share
+```
+Commit `data/aes.key.shared` and `data/.env_encrypted`.
+
+3. A teammate recovers the AES key, then decrypts as usual:
+```bash
+python key_sharing.py unlock --private keys/moussa_private.pem
+python decryptor.py
+```
+
+- **Add someone:** add their public key, run `share` again.
+- **Remove someone:** delete their public key, generate a new AES key, re-encrypt, run `share` again.
+- Check fingerprints with the person (printed by `keygen`) before trusting a new public key.
+
 ##  Next Goals
 
 - [x] AES encryption
 - [x] Clean `.env` extraction
+- [x] Share the key with RSA
 - [ ] Add `argparse` CLI support
 - [ ] Publish to PyPI as `envguard`
 - [ ] Add auto key rotation

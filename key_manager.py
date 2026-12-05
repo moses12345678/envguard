@@ -1,36 +1,39 @@
 #!/usr/bin/env python3
 """
 Author: Moussa Diallo
-Version: 1.0.0
+Version: 2.0.0
 License: MIT
-Description: This script securely generates and loads AES key and IV.
-             It should not be committed to version control.
+Description: Securely generates and loads the AES-256 key used for AES-GCM.
+             The key file must never be committed to version control.
 """
-import secrets
 import os
+import secrets
 
-def save_key_iv(key_file='data/aes.key'):
-    os.makedirs("data", exist_ok=True)
+KEY_SIZE = 32  # AES-256
 
-    key = secrets.token_bytes(32)  # AES-256
-    iv = secrets.token_bytes(16)   # 16 bytes block size
 
-    # Safer to store key and IV as hex on separate lines
-    with open(key_file, 'w') as f:
+def save_key(key_file='data/aes.key'):
+    """Generate a random AES-256 key and save it as hex (owner-readable only)."""
+    os.makedirs(os.path.dirname(key_file) or ".", exist_ok=True)
+
+    key = secrets.token_bytes(KEY_SIZE)
+
+    # Create the file with 0600 permissions so other users can't read it
+    fd = os.open(key_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'w') as f:
         f.write(key.hex() + '\n')
-        f.write(iv.hex())
 
-    print(f"🔑 Generated key: {key.hex()}")
-    print(f"🔑 Generated IV: {iv.hex()}")
-    print(f"🔑 Key and IV saved to {key_file}")
+    print(f"🔑 Key saved to {key_file}")
 
-def load_key_iv(key_file='data/aes.key'):
+
+def load_key(key_file='data/aes.key'):
+    """Load the AES key. Only the first line is read (old files also held an IV)."""
     with open(key_file, 'r') as f:
-        lines = f.read().splitlines()
-        key = bytes.fromhex(lines[0])
-        iv = bytes.fromhex(lines[1])
-    return key, iv
+        key = bytes.fromhex(f.readline().strip())
+    if len(key) != KEY_SIZE:
+        raise ValueError(f"Invalid key in {key_file}: expected {KEY_SIZE} bytes")
+    return key
+
 
 if __name__ == "__main__":
-    save_key_iv()
-
+    save_key()

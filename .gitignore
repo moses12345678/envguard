@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+
+# Secrets: never commit these
+keys/
+*_private.pem
+data/aes.key
+data/sensitive_output.txt
+data/.env_decrypted
+.env
