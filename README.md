@@ -1,5 +1,10 @@
 # envlocker
 
+[![PyPI version](https://img.shields.io/pypi/v/envlocker)](https://pypi.org/project/envlocker/)
+[![Python versions](https://img.shields.io/pypi/pyversions/envlocker)](https://pypi.org/project/envlocker/)
+[![Downloads](https://static.pepy.tech/badge/envlocker)](https://pepy.tech/project/envlocker)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **envlocker** encrypts the secrets in your `.env` file so you can commit them safely, and shares the key with your team using RSA. It helps secure your secret keys, database credentials, and other sensitive values — without disrupting your workflow.
 
 ## 🔐 Features
@@ -114,7 +119,7 @@ pytest
 - [x] CLI
 - [x] Installable package
 - [x] Key rotation
-- [ ] Publish to PyPI
+- [x] Publish to PyPI
 
 ## 🤝 Contribute
 
