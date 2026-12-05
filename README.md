@@ -15,12 +15,12 @@
 
 ### Original `.env`
 ```
-SECRET_KEY = "django-insecurasdfasfe-*ysdfsl=ksdlkjlskdjfl1ffvr4o5)#q*s(m@uv_7$u#b%4(biypf=9s695m17nl*b"
+SECRET_KEY = "django-insecurasdfasfe-*ysdcvbdfgdf,,sdfdlkjlskdjfl1f,dfgdffvr4o5)#q*s(m@uv_7$u#b%4(biypf=9s695m17nl*b"
 DATABASE_ENGINE = 'django.db.backends.psysql'
-DATABASE_NAME = 'jdjakdjkanxa'
-DATABASE_USER = 'mosdfssdfklkfes'
-DATABASE_PASSWORD = 'oisjdfoijlk22343'
-DATABASE_HOST = '34.223.27.252'
+DATABASE_NAME = 'xdfs_,jdjakdjkanxa'
+DATABASE_USER = 'xfgsdfssdfklkfes'
+DATABASE_PASSWORD = 'oisjdf_,sdfoijlk22343'
+DATABASE_HOST = '24.283.17.952'
 DATABASE_PORT = '3306'
 DATABASE_OPTIONS = {'charset': 'utf8mb4', 'use_unicode': True}
 ```
