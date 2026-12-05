@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "envguard"
+dynamic = ["version"]
+description = "Encrypt your .env secrets with AES-256-GCM and share the key with your team using RSA."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Moussa Diallo" }]
+requires-python = ">=3.9"
+dependencies = ["cryptography>=42"]
+keywords = ["env", "dotenv", "secrets", "encryption", "aes", "rsa", "security"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Security :: Cryptography",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+envguard = "envguard.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/moses12345678/envguard"
+
+[tool.setuptools]
+packages = ["envguard"]
+
+[tool.setuptools.dynamic]
+version = { attr = "envguard.__version__" }

@@ -1,118 +1,120 @@
 # envguard
 
-**envguard** is a Python tool to extract and encrypt sensitive environment variables from Django `settings.py` or `.env` files using AES-256 encryption. It helps secure your secret keys, database credentials, and other sensitive values — without disrupting your workflow.
+**envguard** encrypts the secrets in your `.env` file so you can commit them safely, and shares the key with your team using RSA. It helps secure your secret keys, database credentials, and other sensitive values — without disrupting your workflow.
 
 ## 🔐 Features
 
-- Extracts `SECRET_KEY` and `DATABASES` config from Django settings
-- Outputs to `.env` format
-- Encrypts only the values using AES-256-GCM (authenticated: tampering is detected)
-- Uses a fresh random nonce for every value
-- Generates a secure key and saves it to a file readable only by you
-- Shares the key with teammates using RSA (no secret ever sent in plain text)
-- CLI-ready: coming soon with `argparse`
+- Encrypts each value of your `.env` with AES-256-GCM (tampering is detected)
+- Loads secrets straight into `os.environ`, decrypted in memory only
+- Runs any program with the secrets loaded: `envguard run -- your command`
+- Shares the key with teammates using RSA, no secret ever sent in plain text
+- Key rotation in one command
+- Extracts `SECRET_KEY` and `DATABASES` from a Django `settings.py`
 - MIT licensed and open for contributions
-
-##  Example
-
-### Original `.env`
-```
-SECRET_KEY = "django-insecurasdfasfe-*ysdcvbdfgdf,,sdfdlkjlskdjfl1f,dfgdffvr4o5)#q*s(m@uv_7$u#b%4(biypf=9s695m17nl*b"
-DATABASE_ENGINE = 'django.db.backends.psysql'
-DATABASE_NAME = 'xdfs_,jdjakdjkanxa'
-DATABASE_USER = 'xfgsdfssdfklkfes'
-DATABASE_PASSWORD = 'oisjdf_,sdfoijlk22343'
-DATABASE_HOST = '24.283.17.952'
-DATABASE_PORT = '3306'
-DATABASE_OPTIONS = {'charset': 'utf8mb4', 'use_unicode': True}
-```
-
-### Encrypted Output
-```
-SECRET_KEY = ENC(f645f3b7d223a4fa86d77c70...)
-DATABASE_ENGINE = ENC(19a2c476dd4ed89171...)
-DATABASE_NAME = ENC(62c9f513c51a3880...)
-DATABASE_USER = ENC(7ffb38cd9fa2a2e13e2...)
-DATABASE_PASSWORD = ENC(9870a7fbb2f5ca3c5a7...)
-DATABASE_HOST = ENC(a2e3675e98e841cbfe7...)
-DATABASE_PORT = ENC(5c934a2a5fd374bc9b...)
-DATABASE_OPTIONS = ENC(56c899f0dc2c3e2bfc9...)
-```
----
 
 ##  Installation
 
-First, create and activate a virtual environment:
-
 ```bash
-python3 -m venv env
-source env/bin/activate  # On Windows use: .\env\Scripts\activate
+pip install git+https://github.com/moses12345678/envguard
 ```
-```bash
-pip install cryptography
-```
-or
-```bash
-pip install -r requirements.txt
-```
----
 
 ##  Quickstart
 
-1. Extract sensitive values:
+1. Create the key (stored in `.envguard/aes.key`, never commit it):
 ```bash
-python extractor.py settings.py
+envguard init
 ```
 
-2. Generate the key:
+2. Encrypt your `.env`:
 ```bash
-python key_manager.py
+envguard encrypt
+```
+This creates `.env.encrypted`. Commit it and delete (or gitignore) `.env`.
+
+3. Load the secrets in your app:
+```python
+import os
+import envguard
+
+envguard.load()
+SECRET_KEY = os.environ["SECRET_KEY"]
 ```
 
-3. Encrypt:
+Or run any command with the secrets loaded, in any language:
 ```bash
-python encryptor.py
+envguard run -- python app.py
+envguard run -- npm start
 ```
 
-4. Decrypt:
+On a server or in CI, set one variable instead of a key file:
 ```bash
-python decryptor.py
+export ENVGUARD_KEY=<the hex key from .envguard/aes.key>
+```
+
+### Encrypted output
+```
+SECRET_KEY = 4f1c9a0e2b...
+DATABASE_PASSWORD = 9b27d1c84e...
 ```
 
 ##  Sharing the key with your team (RSA)
 
 The AES key is encrypted with each teammate's **public** RSA key (RSA-OAEP, 3072-bit).
-Only their **private** key can unlock it, so no secret is ever sent in plain text.
+Only their **private** key can unlock it.
 
-1. Each teammate creates a key pair once, then commits `recipients/NAME.pem`:
+1. Each teammate creates a key pair once, then commits `.envguard/recipients/NAME.pem`:
 ```bash
-python key_sharing.py keygen moussa
+envguard keygen moussa
+```
+The private key is saved in `~/.envguard/keys/`, outside the project.
+
+2. The key owner encrypts the AES key for everyone in `.envguard/recipients/`:
+```bash
+envguard share
+```
+Commit `.envguard/aes.key.shared`.
+
+3. A teammate recovers the AES key:
+```bash
+envguard unlock moussa
 ```
 
-2. The key owner encrypts the AES key for everyone in `recipients/`:
-```bash
-python key_sharing.py share
-```
-Commit `data/aes.key.shared` and `data/.env_encrypted`.
-
-3. A teammate recovers the AES key, then decrypts as usual:
-```bash
-python key_sharing.py unlock --private keys/moussa_private.pem
-python decryptor.py
-```
-
-- **Add someone:** add their public key, run `share` again.
-- **Remove someone:** delete their public key, generate a new AES key, re-encrypt, run `share` again.
+- **Add someone:** add their public key, run `envguard share`.
+- **Remove someone:** delete their public key, run `envguard rotate`, then `envguard share`.
 - Check fingerprints with the person (printed by `keygen`) before trusting a new public key.
+
+##  All commands
+
+| Command | What it does |
+|---|---|
+| `envguard init` | create the AES key |
+| `envguard encrypt [.env]` | encrypt a `.env` file into `.env.encrypted` |
+| `envguard decrypt -o .env` | decrypt back to a plain `.env` file |
+| `envguard run -- CMD` | run a command with the secrets loaded |
+| `envguard keygen NAME` | create your RSA key pair |
+| `envguard share` | give the AES key to every recipient |
+| `envguard unlock NAME` | recover the AES key with your private key |
+| `envguard rotate` | new AES key, re-encrypt everything |
+| `envguard extract settings.py` | pull secrets out of a Django `settings.py` |
+
+##  Development
+
+```bash
+git clone https://github.com/moses12345678/envguard
+cd envguard
+pip install -e ".[dev]"
+pytest
+```
 
 ##  Next Goals
 
 - [x] AES encryption
 - [x] Clean `.env` extraction
 - [x] Share the key with RSA
-- [ ] Add `argparse` CLI support
-- [ ] Publish to PyPI as `envguard`
-- [ ] Add auto key rotation
+- [x] CLI
+- [x] Installable package
+- [x] Key rotation
+- [ ] Publish to PyPI
 
 ## 🤝 Contribute
 

@@ -1,10 +1,13 @@
 __pycache__/
 *.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+venv/
+.venv/
 
 # Secrets: never commit these
-keys/
-*_private.pem
-data/aes.key
-data/sensitive_output.txt
-data/.env_decrypted
 .env
+.envguard/aes.key
+*_private.pem
