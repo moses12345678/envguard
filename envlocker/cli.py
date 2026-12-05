@@ -1,17 +1,17 @@
 """
 Author: Moussa Diallo
 License: MIT
-Description: The envguard-cli command line.
+Description: The envlocker command line.
 
-    envguard-cli init                      create the AES key
-    envguard-cli encrypt [.env]            encrypt a .env file into .env.encrypted
-    envguard-cli decrypt -o .env           decrypt back to a plain .env file
-    envguard-cli run -- python app.py      run any command with the secrets loaded
-    envguard-cli keygen NAME               create your RSA key pair
-    envguard-cli share                     give the AES key to everyone in .envguard/recipients/
-    envguard-cli unlock NAME               recover the AES key with your private key
-    envguard-cli rotate                    new AES key, re-encrypt everything
-    envguard-cli extract settings.py       pull secrets out of a Django settings.py
+    envlocker init                      create the AES key
+    envlocker encrypt [.env]            encrypt a .env file into .env.encrypted
+    envlocker decrypt -o .env           decrypt back to a plain .env file
+    envlocker run -- python app.py      run any command with the secrets loaded
+    envlocker keygen NAME               create your RSA key pair
+    envlocker share                     give the AES key to everyone in .envlocker/recipients/
+    envlocker unlock NAME               recover the AES key with your private key
+    envlocker rotate                    new AES key, re-encrypt everything
+    envlocker extract settings.py       pull secrets out of a Django settings.py
 """
 
 import argparse
@@ -32,7 +32,7 @@ from .loader import get_key, load
 def cmd_init(args):
     save_key(args.key_file)
     print(f"Key created: {args.key_file}")
-    print("Never commit it. Make sure .envguard/aes.key is in your .gitignore.")
+    print("Never commit it. Make sure .envlocker/aes.key is in your .gitignore.")
 
 
 def cmd_encrypt(args):
@@ -49,7 +49,7 @@ def cmd_decrypt(args):
 def cmd_run(args):
     cmd = args.cmd[1:] if args.cmd[:1] == ["--"] else args.cmd
     if not cmd:
-        sys.exit("envguard-cli run: missing command, e.g. envguard-cli run -- python app.py")
+        sys.exit("envlocker run: missing command, e.g. envlocker run -- python app.py")
     load(args.input, args.key_file, override=True)
     os.execvp(cmd[0], cmd)
 
@@ -95,7 +95,7 @@ def cmd_rotate(args):
 
     print(f"New key created and {len(values)} values re-encrypted.")
     if os.path.exists(args.shared):
-        print("Run 'envguard-cli share' so your teammates get the new key.")
+        print("Run 'envlocker share' so your teammates get the new key.")
 
 
 def cmd_extract(args):
@@ -136,7 +136,7 @@ def build_parser():
 
     p = add("unlock", cmd_unlock, "recover the AES key with your private key")
     p.add_argument("name", help="your name, as used with keygen")
-    p.add_argument("--private", help="path to your private key, if not in ~/.envguard/keys/")
+    p.add_argument("--private", help="path to your private key, if not in ~/.envlocker/keys/")
     p.add_argument("--shared", default=SHARED_FILE)
 
     p = add("rotate", cmd_rotate, "new AES key, re-encrypt everything")
@@ -155,7 +155,7 @@ def main(argv=None):
     try:
         args.func(args)
     except (FileNotFoundError, FileExistsError, ValueError, PermissionError) as e:
-        sys.exit(f"envguard-cli: {e}")
+        sys.exit(f"envlocker: {e}")
 
 
 if __name__ == "__main__":

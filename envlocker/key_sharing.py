@@ -3,15 +3,15 @@ Author: Moussa Diallo
 License: MIT
 Description: Share the AES key securely with teammates using RSA (hybrid encryption).
 
-    1. Each person runs `envguard-cli keygen NAME` once:
-         ~/.envguard/keys/NAME_private.pem   stays on their machine
-         .envguard/recipients/NAME.pem       public key, commit it
-    2. Whoever holds the AES key runs `envguard-cli share`: the key is encrypted with
-       every public key in .envguard/recipients/ (RSA-OAEP + SHA-256).
-    3. A teammate runs `envguard-cli unlock NAME` to recover the AES key.
+    1. Each person runs `envlocker keygen NAME` once:
+         ~/.envlocker/keys/NAME_private.pem   stays on their machine
+         .envlocker/recipients/NAME.pem       public key, commit it
+    2. Whoever holds the AES key runs `envlocker share`: the key is encrypted with
+       every public key in .envlocker/recipients/ (RSA-OAEP + SHA-256).
+    3. A teammate runs `envlocker unlock NAME` to recover the AES key.
 
     Adding someone: add their public key and run `share` again.
-    Removing someone: delete their public key, `envguard-cli rotate`, then `share` again.
+    Removing someone: delete their public key, `envlocker rotate`, then `share` again.
 """
 
 import hashlib
@@ -79,7 +79,7 @@ def generate_keypair(name, passphrase=None, keys_dir=PRIVATE_KEYS_DIR, recipient
 def load_recipients(recipients_dir=RECIPIENTS_DIR):
     """Load every *.pem public key in recipients_dir as {name: public_key}."""
     if not os.path.isdir(recipients_dir):
-        raise FileNotFoundError(f"{recipients_dir}/ not found. Run 'envguard-cli keygen NAME' first")
+        raise FileNotFoundError(f"{recipients_dir}/ not found. Run 'envlocker keygen NAME' first")
 
     recipients = {}
     for filename in sorted(os.listdir(recipients_dir)):

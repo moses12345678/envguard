@@ -5,12 +5,12 @@ Description: Loads encrypted values into os.environ at app startup.
              Everything is decrypted in memory, nothing is written to disk.
 
 Usage:
-    import envguard_cli
-    envguard_cli.load()
+    import envlocker
+    envlocker.load()
     SECRET_KEY = os.environ["SECRET_KEY"]
 
-The key is read from the ENVGUARD_KEY environment variable (hex) if set,
-otherwise from .envguard/aes.key.
+The key is read from the ENVLOCKER_KEY environment variable (hex) if set,
+otherwise from .envlocker/aes.key.
 """
 
 import os
@@ -21,16 +21,16 @@ from .key_manager import KEY_SIZE, load_key
 
 
 def get_key(key_file=KEY_FILE):
-    hex_key = os.environ.get("ENVGUARD_KEY")
+    hex_key = os.environ.get("ENVLOCKER_KEY")
     if hex_key:
         key = bytes.fromhex(hex_key.strip())
         if len(key) != KEY_SIZE:
-            raise ValueError("ENVGUARD_KEY must be a 32-byte key in hex")
+            raise ValueError("ENVLOCKER_KEY must be a 32-byte key in hex")
         return key
 
     if not os.path.exists(key_file):
         raise FileNotFoundError(
-            f"No key found. Set ENVGUARD_KEY or run 'envguard-cli unlock' to create {key_file}"
+            f"No key found. Set ENVLOCKER_KEY or run 'envlocker unlock' to create {key_file}"
         )
     return load_key(key_file)
 

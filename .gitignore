@@ -9,5 +9,5 @@ venv/
 
 # Secrets: never commit these
 .env
-.envguard/aes.key
+.envlocker/aes.key
 *_private.pem
