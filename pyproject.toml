@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "envguard"
+name = "envguard-cli"
 dynamic = ["version"]
 description = "Encrypt your .env secrets with AES-256-GCM and share the key with your team using RSA."
 readme = "README.md"
@@ -22,13 +22,13 @@ classifiers = [
 dev = ["pytest"]
 
 [project.scripts]
-envguard = "envguard.cli:main"
+envguard-cli = "envguard_cli.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/moses12345678/envguard"
 
 [tool.setuptools]
-packages = ["envguard"]
+packages = ["envguard_cli"]
 
 [tool.setuptools.dynamic]
-version = { attr = "envguard.__version__" }
+version = { attr = "envguard_cli.__version__" }

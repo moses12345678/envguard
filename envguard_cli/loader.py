@@ -5,8 +5,8 @@ Description: Loads encrypted values into os.environ at app startup.
              Everything is decrypted in memory, nothing is written to disk.
 
 Usage:
-    import envguard
-    envguard.load()
+    import envguard_cli
+    envguard_cli.load()
     SECRET_KEY = os.environ["SECRET_KEY"]
 
 The key is read from the ENVGUARD_KEY environment variable (hex) if set,
@@ -30,7 +30,7 @@ def get_key(key_file=KEY_FILE):
 
     if not os.path.exists(key_file):
         raise FileNotFoundError(
-            f"No key found. Set ENVGUARD_KEY or run 'envguard unlock' to create {key_file}"
+            f"No key found. Set ENVGUARD_KEY or run 'envguard-cli unlock' to create {key_file}"
         )
     return load_key(key_file)
 

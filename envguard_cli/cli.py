@@ -1,17 +1,17 @@
 """
 Author: Moussa Diallo
 License: MIT
-Description: The envguard command line.
+Description: The envguard-cli command line.
 
-    envguard init                      create the AES key
-    envguard encrypt [.env]            encrypt a .env file into .env.encrypted
-    envguard decrypt -o .env           decrypt back to a plain .env file
-    envguard run -- python app.py      run any command with the secrets loaded
-    envguard keygen NAME               create your RSA key pair
-    envguard share                     give the AES key to everyone in .envguard/recipients/
-    envguard unlock NAME               recover the AES key with your private key
-    envguard rotate                    new AES key, re-encrypt everything
-    envguard extract settings.py       pull secrets out of a Django settings.py
+    envguard-cli init                      create the AES key
+    envguard-cli encrypt [.env]            encrypt a .env file into .env.encrypted
+    envguard-cli decrypt -o .env           decrypt back to a plain .env file
+    envguard-cli run -- python app.py      run any command with the secrets loaded
+    envguard-cli keygen NAME               create your RSA key pair
+    envguard-cli share                     give the AES key to everyone in .envguard/recipients/
+    envguard-cli unlock NAME               recover the AES key with your private key
+    envguard-cli rotate                    new AES key, re-encrypt everything
+    envguard-cli extract settings.py       pull secrets out of a Django settings.py
 """
 
 import argparse
@@ -49,7 +49,7 @@ def cmd_decrypt(args):
 def cmd_run(args):
     cmd = args.cmd[1:] if args.cmd[:1] == ["--"] else args.cmd
     if not cmd:
-        sys.exit("envguard run: missing command, e.g. envguard run -- python app.py")
+        sys.exit("envguard-cli run: missing command, e.g. envguard-cli run -- python app.py")
     load(args.input, args.key_file, override=True)
     os.execvp(cmd[0], cmd)
 
@@ -95,7 +95,7 @@ def cmd_rotate(args):
 
     print(f"New key created and {len(values)} values re-encrypted.")
     if os.path.exists(args.shared):
-        print("Run 'envguard share' so your teammates get the new key.")
+        print("Run 'envguard-cli share' so your teammates get the new key.")
 
 
 def cmd_extract(args):
@@ -104,8 +104,8 @@ def cmd_extract(args):
 
 
 def build_parser():
-    parser = argparse.ArgumentParser(prog="envguard", description="Encrypt your .env secrets and share them safely.")
-    parser.add_argument("--version", action="version", version=f"envguard {__version__}")
+    parser = argparse.ArgumentParser(description="Encrypt your .env secrets and share them safely.")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="subcommand", required=True)
 
     def add(name, func, help_text):
@@ -155,7 +155,7 @@ def main(argv=None):
     try:
         args.func(args)
     except (FileNotFoundError, FileExistsError, ValueError, PermissionError) as e:
-        sys.exit(f"envguard: {e}")
+        sys.exit(f"envguard-cli: {e}")
 
 
 if __name__ == "__main__":
